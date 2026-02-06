@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine? 💝</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="">
+</head>
+<body>
+    <!-- Emoji background -->
+    <div class="emoji-background" id="bgEmojis"></div>
+
+    <!-- Page 1: Hey gorgeous -->
+    <div class="page show" id="page1">
+        <div class="content-box">
+            <h1 class="big-text">Hey gorgeous</h1>
+            <button class="btn-click" id="btn1">Click me</button>
+        </div>
+    </div>
+
+    <!-- Page 2: Being with you -->
+    <div class="page" id="page2">
+        <div class="content-box">
+            <h1 class="big-text">Being with you makes me so happy</h1>
+            <button class="btn-click" id="btn2">Click me</button>
+        </div>
+    </div>
+
+    <!-- Page 3: You make me smile -->
+    <div class="page" id="page3">
+        <div class="content-box">
+            <h1 class="big-text">You make me smile every single day</h1>
+            <button class="btn-click" id="btn3">Click me</button>
+        </div>
+    </div>
+
+    <!-- Page 4: So I have a question -->
+    <div class="page" id="page4">
+        <div class="content-box">
+            <h1 class="big-text">So I have a question for you</h1>
+            <button class="btn-click" id="btn4">Click me</button>
+        </div>
+    </div>
+
+    <!-- Page 5: The question -->
+    <div class="page" id="page5">
+        <div class="content-box">
+            <div class="heart-box">
+                <div class="big-heart">❤️</div>
+            </div>
+            <p class="question">Will you be my valentine?</p>
+            <div class="btn-box" id="btnBox">
+                <button class="btn-answer btn-yes" id="btnYes">Yes</button>
+                <button class="btn-answer btn-no" id="btnNo">No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 6: Success! -->
+    <div class="page" id="page6">
+        <div class="content-box">
+            <div class="big-emoji">🥰🎉</div>
+            <h1 class="yay-text">Yay! She said yes</h1>
+            <p class="love-text">You just made me the happiest person in the world. I LOVE YOU</p>
+            <p class="note-text">Screenshot this and send to me</p>
+        </div>
+    </div>
+
+    <script>
+        // State variables
+        var currentPage = 1;
+        var noClickCount = 0;
+        var noTexts = [
+            "Are you sure?",
+            "Is that your final answer?",
+            "Can you change your mind? 😢",
+            "hidden" // This won't show, button goes behind Yes
+        ];
+
+        // Start background emojis immediately
+        startBackgroundEmojis();
+
+        // Get all buttons
+        var btn1 = document.getElementById('btn1');
+        var btn2 = document.getElementById('btn2');
+        var btn3 = document.getElementById('btn3');
+        var btn4 = document.getElementById('btn4');
+        var btnYes = document.getElementById('btnYes');
+        var btnNo = document.getElementById('btnNo');
+
+        // Add click listeners
+        btn1.onclick = function() { showPage(2); };
+        btn2.onclick = function() { showPage(3); };
+        btn3.onclick = function() { showPage(4); };
+        btn4.onclick = function() { showPage(5); };
+        btnYes.onclick = handleYes;
+        btnNo.onclick = handleNo;
+
+        // Show specific page
+        function showPage(pageNum) {
+            // Hide current page
+            document.getElementById('page' + currentPage).classList.remove('show');
+            
+            // Show new page
+            setTimeout(function() {
+                document.getElementById('page' + pageNum).classList.add('show');
+                currentPage = pageNum;
+            }, 100);
+        }
+
+        // Handle Yes button
+        function handleYes() {
+            showPage(6);
+            makeConfetti();
+            setTimeout(function() {
+                makeCelebrationEmojis();
+            }, 400);
+        }
+
+        // Handle No button
+        function handleNo() {
+            var btn = document.getElementById('btnNo');
+            var yesBtn = document.getElementById('btnYes');
+            
+            // Make button fixed positioned after first click
+            if (noClickCount === 0) {
+                btn.classList.add('jumped');
+            }
+            
+            if (noClickCount < noTexts.length) {
+                // Update text
+                btn.textContent = noTexts[noClickCount];
+                
+                // Get viewport dimensions
+                var viewportWidth = window.innerWidth;
+                var viewportHeight = window.innerHeight;
+                var btnWidth = btn.offsetWidth;
+                var btnHeight = btn.offsetHeight;
+                
+                var newX, newY;
+                
+                if (noClickCount === 0) {
+                    // First click - jump to top right corner
+                    newX = viewportWidth - btnWidth - 30;
+                    newY = 30;
+                } else if (noClickCount === 1) {
+                    // Second click - jump to bottom left corner
+                    newX = 30;
+                    newY = viewportHeight - btnHeight - 30;
+                } else if (noClickCount === 2) {
+                    // Third click - jump to top left area
+                    newX = 50;
+                    newY = 50;
+                } else {
+                    // Fourth click - completely hide behind Yes button
+                    var yesRect = yesBtn.getBoundingClientRect();
+                    newX = yesRect.left;
+                    newY = yesRect.top;
+                    btn.classList.add('hidden-behind');
+                }
+                
+                btn.style.left = newX + 'px';
+                btn.style.top = newY + 'px';
+                
+                noClickCount++;
+            }
+        }
+
+        // Background emojis
+        function startBackgroundEmojis() {
+            var bg = document.getElementById('bgEmojis');
+            var emojiList = ['❤️', '💕', '💖', '💗', '💓', '💝', '💘', '💞', '💟', '🌹'];
+            
+            setInterval(function() {
+                var emoji = document.createElement('div');
+                emoji.className = 'floating-emoji';
+                emoji.textContent = emojiList[Math.floor(Math.random() * emojiList.length)];
+                emoji.style.left = Math.random() * 100 + '%';
+                emoji.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                
+                bg.appendChild(emoji);
+                
+                setTimeout(function() {
+                    emoji.remove();
+                }, 8000);
+            }, 500);
+        }
+
+        // Confetti effect
+        function makeConfetti() {
+            var colors = ['#ff6b9d', '#ff1744', '#ffd700', '#00ffff', '#ff69b4', '#4caf50', '#e91e63', '#9c27b0'];
+            var page = document.getElementById('page6');
+            
+            for (var i = 0; i < 200; i++) {
+                (function(index) {
+                    setTimeout(function() {
+                        var piece = document.createElement('div');
+                        piece.className = 'confetti-piece';
+                        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                        piece.style.left = Math.random() * 100 + '%';
+                        piece.style.top = '-20px';
+                        piece.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+                        
+                        page.appendChild(piece);
+                        
+                        setTimeout(function() {
+                            piece.remove();
+                        }, 4500);
+                    }, index * 25);
+                })(i);
+            }
+        }
+
+        // Celebration emojis
+        function makeCelebrationEmojis() {
+            var celebList = ['🎉', '🎊', '💕', '❤️', '😍', '🥰', '💖', '✨', '🌟', '💫', '🎈', '🎁'];
+            var bg = document.getElementById('bgEmojis');
+            
+            var count = 0;
+            var maxCount = 60;
+            
+            var interval = setInterval(function() {
+                var emoji = document.createElement('div');
+                emoji.className = 'floating-emoji';
+                emoji.textContent = celebList[Math.floor(Math.random() * celebList.length)];
+                emoji.style.left = Math.random() * 100 + '%';
+                emoji.style.fontSize = (Math.random() * 2 + 2) + 'rem';
+                emoji.style.animationDuration = (Math.random() * 2 + 4) + 's';
+                
+                bg.appendChild(emoji);
+                
+                setTimeout(function() {
+                    emoji.remove();
+                }, 7000);
+                
+                count++;
+                if (count >= maxCount) {
+                    clearInterval(interval);
+                }
+            }, 150);
+        }
+    </script>
+</body>
+</html>
